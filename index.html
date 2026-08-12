@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Contract Analyzer</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📄 AI Contract Analyzer</h1>
+    <p class="subtitle">Upload contract to detect risks & clauses instantly</p>
+
+    <form action="/analyze" method="post" enctype="multipart/form-data" onsubmit="showLoader()">
+        
+        <label class="file-label">
+            Choose Contract
+            <input type="file" name="file" required>
+        </label>
+
+        <br><br>
+
+        <button type="submit">Analyze Contract</button>
+
+    </form>
+
+</div>
+
+<!-- FULL SCREEN LOADER -->
+<div id="loader-overlay">
+    <div class="loader-box">
+        <div class="spinner"></div>
+        <p>Analyzing contract using AI...</p>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showLoader() {
+    document.getElementById("loader-overlay").style.display = "flex";
+
+    let progress = 0;
+    let bar = document.getElementById("progress-fill");
+
+    let interval = setInterval(() => {
+        progress += 5;
+        bar.style.width = progress + "%";
+
+        if (progress >= 100) {
+            clearInterval(interval);
+        }
+    }, 80);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Contract Analysis</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+<div class="container" id="report">
+
+    <!-- HIGH RISK ALERT -->
+    {% if result.risk == "HIGH" %}
+    <div class="alert-banner">
+        🚨 HIGH RISK CONTRACT — Review carefully before signing!
+    </div>
+    {% endif %}
+
+    <h1>📊 Contract Analysis Dashboard</h1>
+
+    <h2>
+        Risk Level:
+        <span class="risk {{ result.risk|lower }}">
+            {{ result.risk }}
+        </span>
+    </h2>
+
+    <div class="score">Risk Score: {{ result.risk_score }}/100</div>
+
+    <!-- Meter -->
+    <div class="meter">
+        <div class="meter-fill" style="width: {{ result.risk_score }}%"></div>
+    </div>
+
+    <!-- Digital Signature -->
+    <h3>🔐 Digital Signature Status</h3>
+    <p>{{ result.signature }}</p>
+
+    <hr>
+
+    <h3>📑 Detected Clauses</h3>
+    <ul>
+        {% for clause in result.clauses %}
+        <li>{{ clause }}</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    <h3>📊 Clause Frequency</h3>
+    <ul>
+        {% for clause, count in result.clause_count.items() %}
+        <li>{{ clause }} → {{ count }}</li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    <h3>⚠ Risky Sentences</h3>
+    {% if result.risky_lines %}
+    <ul>
+        {% for line in result.risky_lines %}
+        <li class="danger">{{ line|safe }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No risky lines found</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>🧠 AI Summary</h3>
+    <p>{{ result.summary }}</p>
+
+    <hr>
+
+    <!-- Pie Chart -->
+    <h3>📊 Risk Distribution</h3>
+    <canvas id="riskChart" width="250" height="250"></canvas>
+
+    <br>
+
+    <button onclick="downloadPDF()">⬇ Download PDF Report</button>
+
+    <br><br>
+    <a href="/">⬅ Analyze Another Contract</a>
+
+</div>
+
+<!-- Chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const riskScore = {{ result.risk_score }};
+const safeScore = 100 - riskScore;
+
+new Chart(document.getElementById('riskChart'), {
+    type: 'pie',
+    data: {
+        labels: ['Risk', 'Safe'],
+        datasets: [{
+            data: [riskScore, safeScore],
+            backgroundColor: ['#e74c3c', '#2ecc71']
+        }]
+    }
+});
+</script>
+
+<!-- PDF Export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+async function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const element = document.getElementById("report");
+
+    const canvas = await html2canvas(element, { scale: 2 });
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jsPDF("p","mm","a4");
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const imgWidth = pageWidth - 20;
+    const imgHeight = canvas.height * imgWidth / canvas.width;
+
+    pdf.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
+    pdf.save("Contract_Report.pdf");
+}
+</script>
+
+</body>
+</html>
